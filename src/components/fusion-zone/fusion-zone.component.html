@@ -1,0 +1,50 @@
+
+<div 
+  (dragover)="handleDragOver($event)"
+  (dragleave)="handleDragLeave($event)"
+  (drop)="handleDrop($event)"
+  class="w-full max-w-2xl h-96 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center transition-all duration-300"
+  [class.border-green-400]="isDragOver()"
+  [class.shadow-2xl]="isDragOver()"
+  [class.shadow-green-500/40]="isDragOver()"
+  [class.border-gray-700]="!isDragOver()"
+  [class.pulse-animation]="products().length === 0 && !isDragOver()">
+  
+  @if (products().length === 0) {
+    <div class="text-center text-gray-500 pointer-events-none">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.657 7.343A8 8 0 0117.657 18.657z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.879 16.121A3 3 0 1014.12 11.88l-4.242 4.242z" />
+      </svg>
+      <h3 class="mt-4 text-xl font-semibold text-gray-400">Fusion Zone</h3>
+      <p>Drag & drop 2 or 3 products here to begin.</p>
+    </div>
+  } @else {
+    <div class="flex items-center justify-center space-x-4 p-8">
+      @for (product of products(); track product.id; let i = $index) {
+        @if (i > 0) {
+          <div class="text-3xl text-gray-600 font-light">+</div>
+        }
+        <div class="relative group">
+           <div class="w-24 h-24 rounded-full flex items-center justify-center text-center p-2" [style.background-color]="product.color + '40'">
+              <span class="font-bold text-sm" [style.color]="product.color">{{ product.name }}</span>
+           </div>
+           <button (click)="removeProduct($event, product.id)" class="absolute -top-1 -right-1 bg-red-500 rounded-full h-6 w-6 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+           </button>
+        </div>
+      }
+    </div>
+    @if (products().length >= 2) {
+      <button (click)="generateClicked.emit()" 
+              class="mt-8 bg-green-500 text-white font-bold py-3 px-8 rounded-lg text-lg
+                     hover:bg-green-600 transform hover:scale-105 transition duration-300
+                     shadow-lg shadow-green-500/20">
+        Generate Fusion
+      </button>
+    } @else {
+      <p class="mt-8 text-gray-500">Add at least one more product to generate.</p>
+    }
+  }
+
+</div>

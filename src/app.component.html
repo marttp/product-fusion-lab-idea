@@ -1,0 +1,97 @@
+<div class="flex flex-col md:flex-row h-screen bg-gray-900 text-gray-200 overflow-hidden">
+
+  <!-- Left Panel: Product List -->
+  <aside class="w-full md:w-80 lg:w-96 bg-gray-950/50 border-r border-gray-800 p-6 flex flex-col">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold text-white">Product Fusion Lab</h1>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+    </div>
+    
+    <button (click)="showProductForm.set(true)" class="w-full bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-200 flex items-center justify-center mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+      Add Product
+    </button>
+    
+    <!-- Filters -->
+    <div class="mb-4">
+      <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Category</h3>
+      <div class="flex bg-gray-800 rounded-md p-1">
+        <button (click)="mainCategoryFilter.set('ALL')" [class.bg-green-600]="mainCategoryFilter() === 'ALL'" [class.text-white]="mainCategoryFilter() === 'ALL'" class="flex-1 text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">All</button>
+        <button (click)="mainCategoryFilter.set('PROFIT_CENTER')" [class.bg-green-600]="mainCategoryFilter() === 'PROFIT_CENTER'" [class.text-white]="mainCategoryFilter() === 'PROFIT_CENTER'" class="flex-1 text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">Profit</button>
+        <button (click)="mainCategoryFilter.set('COST_CENTER')" [class.bg-green-600]="mainCategoryFilter() === 'COST_CENTER'" [class.text-white]="mainCategoryFilter() === 'COST_CENTER'" class="flex-1 text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">Cost</button>
+      </div>
+    </div>
+    <div class="mb-6">
+      <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Customer Type</h3>
+      <div class="grid grid-cols-2 gap-1 bg-gray-800 rounded-md p-1">
+        <button (click)="customerTypeFilter.set('ALL')" [class.bg-green-600]="customerTypeFilter() === 'ALL'" [class.text-white]="customerTypeFilter() === 'ALL'" class="text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">All</button>
+        <button (click)="customerTypeFilter.set('CUSTOMER_FACING')" [class.bg-green-600]="customerTypeFilter() === 'CUSTOMER_FACING'" [class.text-white]="customerTypeFilter() === 'CUSTOMER_FACING'" class="text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">Customer</button>
+        <button (click)="customerTypeFilter.set('INTERNAL')" [class.bg-green-600]="customerTypeFilter() === 'INTERNAL'" [class.text-white]="customerTypeFilter() === 'INTERNAL'" class="text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">Internal</button>
+        <button (click)="customerTypeFilter.set('HYBRID')" [class.bg-green-600]="customerTypeFilter() === 'HYBRID'" [class.text-white]="customerTypeFilter() === 'HYBRID'" class="text-sm py-1 rounded transition text-gray-400 hover:bg-gray-700">Hybrid</button>
+      </div>
+    </div>
+    
+    <div class="flex-grow overflow-y-auto -mr-3 pr-3 space-y-4">
+       @for (group of groupedProducts(); track group.name) {
+        <div>
+          <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 px-1">{{ group.name }}</h3>
+          <div class="space-y-3">
+            @for (product of group.products; track product.id) {
+              <app-product-card 
+                [product]="product" 
+                (dragstart)="handleDragStart(product.id)"
+                draggable="true">
+              </app-product-card>
+            }
+          </div>
+        </div>
+      }
+      @if (groupedProducts().length === 0) {
+        <div class="text-center text-gray-500 p-4 border-2 border-dashed border-gray-700 rounded-lg mt-4">
+          @if (availableProducts().length === 0) {
+            <p>All products are in the Fusion Zone.</p>
+          } @else {
+            <p>No products match the current filters.</p>
+            <p class="text-sm">Try adjusting your filter selection.</p>
+          }
+        </div>
+      }
+    </div>
+  </aside>
+
+  <!-- Center Panel: Canvas & Fusion Zone -->
+  <main class="flex-grow flex items-center justify-center p-6 md:p-10 relative">
+    <app-fusion-zone
+      [products]="fusionProducts()"
+      (productDropped)="handleProductDrop()"
+      (productRemoved)="removeProductFromFusion($event)"
+      (generateClicked)="generateFusion()">
+    </app-fusion-zone>
+  </main>
+  
+  <!-- Right Panel: Results -->
+  <div class="absolute top-0 right-0 h-full w-full md:w-3/5 lg:w-1/2 xl:w-2/5 bg-gray-950/80 backdrop-blur-sm border-l border-gray-800 shadow-2xl transition-transform duration-500 ease-in-out z-20"
+       [class.translate-x-0]="showResultsPanel()"
+       [class.translate-x-full]="!showResultsPanel()">
+    <app-results-panel
+      [result]="fusionResult()"
+      [isLoading]="isLoading()"
+      [loadingMessage]="loadingMessage()"
+      (close)="showResultsPanel.set(false)"
+      (reset)="resetFusion()"
+      (refine)="refineFusion($event)">
+    </app-results-panel>
+  </div>
+
+  <!-- Product Form Modal -->
+  @if (showProductForm()) {
+    <div class="absolute inset-0 bg-black/60 flex items-center justify-center z-30" (click)="showProductForm.set(false)">
+      <div (click)="$event.stopPropagation()">
+        <app-product-form 
+          (productAdded)="addProduct($event)" 
+          (formClosed)="showProductForm.set(false)">
+        </app-product-form>
+      </div>
+    </div>
+  }
+</div>

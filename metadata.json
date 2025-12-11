@@ -1,0 +1,5 @@
+{
+  "name": "Product Fusion Lab",
+  "description": "An AI-powered tool for product teams to discover new product ideas by combining existing products. Drag-and-drop products into a 'Fusion Zone' to generate strategic new product concepts with AI analysis.",
+  "requestFramePermissions": []
+}

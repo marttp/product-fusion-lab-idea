@@ -1,0 +1,52 @@
+
+<div class="bg-gray-800 p-8 rounded-lg shadow-2xl w-full max-w-lg border border-gray-700">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-white">Add New Product</h2>
+    <button (click)="formClosed.emit()" class="text-gray-400 hover:text-white">&times;</button>
+  </div>
+
+  <form (ngSubmit)="submitForm()">
+    <div class="space-y-4">
+      <div>
+        <label for="name" class="block text-sm font-medium text-gray-300">Product Name</label>
+        <input type="text" id="name" name="name" [(ngModel)]="newProduct.name" required
+               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+      </div>
+      <div>
+        <label for="category" class="block text-sm font-medium text-gray-300">Category</label>
+        <input type="text" id="category" name="category" [(ngModel)]="newProduct.category" required
+               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+      </div>
+      <div>
+        <label for="description" class="block text-sm font-medium text-gray-300">Description</label>
+        <textarea id="description" name="description" [(ngModel)]="newProduct.description" rows="2"
+                  class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500"></textarea>
+      </div>
+      <div>
+        <label for="targetCustomer" class="block text-sm font-medium text-gray-300">Target Customer</label>
+        <input type="text" id="targetCustomer" name="targetCustomer" [(ngModel)]="newProduct.targetCustomer"
+               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+      </div>
+      <div>
+        <label for="keyFeatures" class="block text-sm font-medium text-gray-300">Key Features (comma-separated)</label>
+        <input type="text" id="keyFeatures" name="keyFeatures" [(ngModel)]="newProduct.keyFeatures"
+               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+      </div>
+      <div>
+        <label for="coreDataAssets" class="block text-sm font-medium text-gray-300">Core Data/Assets</label>
+        <input type="text" id="coreDataAssets" name="coreDataAssets" [(ngModel)]="newProduct.coreDataAssets"
+               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+      </div>
+    </div>
+    <div class="mt-8 flex justify-end space-x-4">
+      <button type="button" (click)="formClosed.emit()"
+              class="py-2 px-4 border border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-300 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+        Cancel
+      </button>
+      <button type="submit"
+              class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+        Add Product
+      </button>
+    </div>
+  </form>
+</div>
