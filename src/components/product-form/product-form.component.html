@@ -13,19 +13,9 @@
                class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
       </div>
       <div>
-        <label for="category" class="block text-sm font-medium text-gray-300">Category</label>
-        <input type="text" id="category" name="category" [(ngModel)]="newProduct.category" required
-               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
-      </div>
-      <div>
         <label for="description" class="block text-sm font-medium text-gray-300">Description</label>
         <textarea id="description" name="description" [(ngModel)]="newProduct.description" rows="2"
                   class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500"></textarea>
-      </div>
-      <div>
-        <label for="targetCustomer" class="block text-sm font-medium text-gray-300">Target Customer</label>
-        <input type="text" id="targetCustomer" name="targetCustomer" [(ngModel)]="newProduct.targetCustomer"
-               class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
       </div>
       <div>
         <label for="keyFeatures" class="block text-sm font-medium text-gray-300">Key Features (comma-separated)</label>
@@ -36,6 +26,21 @@
         <label for="coreDataAssets" class="block text-sm font-medium text-gray-300">Core Data/Assets</label>
         <input type="text" id="coreDataAssets" name="coreDataAssets" [(ngModel)]="newProduct.coreDataAssets"
                class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-300">Main Category</label>
+        <select name="mainCategory" [(ngModel)]="newProduct.mainCategory" class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+          <option value="PROFIT_CENTER">Profit Center</option>
+          <option value="COST_CENTER">Cost Center</option>
+        </select>
+      </div>
+       <div>
+        <label class="block text-sm font-medium text-gray-300">Customer Type</label>
+        <select name="customerType" [(ngModel)]="newProduct.customerType" class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
+          <option value="CUSTOMER_FACING">Customer-Facing</option>
+          <option value="INTERNAL">Internal</option>
+          <option value="HYBRID">Hybrid</option>
+        </select>
       </div>
     </div>
     <div class="mt-8 flex justify-end space-x-4">

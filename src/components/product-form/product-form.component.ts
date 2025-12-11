@@ -14,16 +14,11 @@ export class ProductFormComponent {
   productAdded = output<Product>();
   formClosed = output<void>();
 
-  // FIX: The previous type created an impossible `string & string[]` intersection for `keyFeatures`.
-  // It's corrected by omitting `keyFeatures` from `Product` and adding it back as a `string`.
   newProduct: Omit<Product, 'id' | 'color' | 'keyFeatures'> & { keyFeatures: string } = {
     name: '',
     description: '',
-    targetCustomer: '',
     keyFeatures: '',
     coreDataAssets: '',
-    category: '',
-    // FIX: Initialize missing properties `mainCategory` and `customerType` to resolve the type error.
     mainCategory: 'PROFIT_CENTER',
     customerType: 'CUSTOMER_FACING',
   };
@@ -31,7 +26,7 @@ export class ProductFormComponent {
   private colors = ['#22d3ee', '#34d399', '#f87171', '#fbbf24', '#a78bfa', '#f472b6'];
 
   submitForm() {
-    if (!this.newProduct.name || !this.newProduct.category) return;
+    if (!this.newProduct.name) return;
     
     const product: Product = {
       ...this.newProduct,

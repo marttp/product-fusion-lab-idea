@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, signal, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, signal, computed, effect, Inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { Product } from './models/product.model';
@@ -40,6 +40,9 @@ export class AppComponent {
 
   mainCategoryFilter = signal<'ALL' | 'PROFIT_CENTER' | 'COST_CENTER'>('ALL');
   customerTypeFilter = signal<'ALL' | 'CUSTOMER_FACING' | 'INTERNAL' | 'HYBRID'>('ALL');
+  
+  isMobile = signal(false);
+  searchTerm = signal('');
 
   availableProducts = computed(() => {
     const fusionIds = this.fusionProducts().map(p => p.id);
@@ -48,6 +51,14 @@ export class AppComponent {
 
   filteredProducts = computed(() => {
     let products = this.availableProducts();
+    const term = this.searchTerm().toLowerCase();
+
+    if (term) {
+      products = products.filter(p => 
+        p.name.toLowerCase().includes(term) ||
+        p.description.toLowerCase().includes(term)
+      );
+    }
 
     const mainCatFilter = this.mainCategoryFilter();
     if (mainCatFilter !== 'ALL') {
@@ -91,8 +102,25 @@ export class AppComponent {
   ];
   private loadingInterval: any;
 
-  constructor(private geminiService: GeminiService) {
-     effect(() => {
+  constructor(
+    private geminiService: GeminiService,
+    @Inject(PLATFORM_ID) private platformId: object
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
+        this.isMobile.set(this.calculateIsMobile());
+    }
+
+    effect((onCleanup) => {
+        if (isPlatformBrowser(this.platformId)) {
+            const handler = () => this.isMobile.set(this.calculateIsMobile());
+            window.addEventListener('resize', handler);
+            onCleanup(() => {
+                window.removeEventListener('resize', handler);
+            });
+        }
+    });
+
+    effect(() => {
       if (this.isLoading()) {
         let i = 0;
         this.loadingMessage.set(this.loadingMessages[i]);
@@ -106,11 +134,22 @@ export class AppComponent {
     });
   }
 
+  private calculateIsMobile(): boolean {
+      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      return window.innerWidth < 768 || isTouchDevice;
+  }
+  
+  onSearchChange(event: Event) {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
   handleDragStart(productId: string) {
+    if (this.isMobile()) return;
     this.draggedProductId.set(productId);
   }
 
   handleProductDrop() {
+    if (this.isMobile()) return;
     const productId = this.draggedProductId();
     if (productId && this.fusionProducts().length < 3) {
       const product = this.products().find(p => p.id === productId);
@@ -120,9 +159,30 @@ export class AppComponent {
     }
     this.draggedProductId.set(null);
   }
+  
+  toggleProductSelection(product: Product): void {
+    if (!this.isMobile()) return;
+
+    const currentFusion = this.fusionProducts();
+    const isSelected = currentFusion.some(p => p.id === product.id);
+
+    if (isSelected) {
+      this.fusionProducts.update(products => products.filter(p => p.id !== product.id));
+    } else if (currentFusion.length < 3) {
+      this.fusionProducts.update(products => [...products, product]);
+    }
+  }
 
   removeProductFromFusion(productId: string) {
     this.fusionProducts.update(products => products.filter(p => p.id !== productId));
+  }
+  
+  isProductSelected(productId: string): boolean {
+    return this.fusionProducts().some(p => p.id === productId);
+  }
+
+  getProductSelectionIndex(productId: string): number {
+    return this.fusionProducts().findIndex(p => p.id === productId);
   }
 
   addProduct(product: Product) {
